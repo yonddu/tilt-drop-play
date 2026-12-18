@@ -25,7 +25,32 @@ footer svg{width:22px;height:22px;color:#b2bdff}
 aside{width:20%;text-align:center;color:#9cadd6;font-size:10px;letter-spacing:1.5px}
 #next{width:100%;height:37px;display:block}
 @media(max-height:520px){main{padding:4px 10px}.row{margin:2px 0}header button{height:30px}aside{display:flex;align-items:center}#next{width:70%}#hint{min-height:16px}}
-</style></head><body><main>
+</style><style>
+body{background:radial-gradient(ellipse at 50% 53%,#28386d55,transparent 70%),repeating-linear-gradient(118deg,#ffffff02 0 1px,transparent 1px 5px),linear-gradient(160deg,#141c39,#080b1e 45%,#121833)}
+header{padding:1px 3px 5px}
+h1{text-shadow:0 1px #aab6dc,0 2px #7381af,0 3px #363b67,0 6px 6px #03051b}
+h1 em{text-shadow:0 1px #27b8b4,0 2px #087c88,0 3px #0d5767,0 0 17px #27ffe655}
+button,footer button{transition:transform 65ms,box-shadow 65ms;background:linear-gradient(165deg,#485784,#29335b 62%,#34406a);border:1px solid #6273a2;box-shadow:inset 0 2px #ffffff30,inset 0 -2px #161d4277,0 3px #172041,0 5px #080e25,0 7px 6px #020617a6;text-shadow:0 2px 2px #060e29}
+button.on{background:linear-gradient(#14494d,#0c263a);box-shadow:inset 0 3px 6px #021720,0 1px #61ffdf,0 0 12px #36eed533}
+.row,aside{border:1px solid #3e4a71;border-top-color:#080d25;background:linear-gradient(170deg,#060b20,#111b38);box-shadow:inset 0 3px 6px #010517,0 1px #6275a655;border-radius:10px}
+.row{margin:8px 0 0;padding:6px 12px;font-size:10px}
+.row span+span{border-left:1px solid #283459;padding-left:4%}
+b{color:#76ffee;text-shadow:0 0 9px #29ffe878}
+#height{text-shadow:0 0 10px #ff477070}
+footer{position:relative;padding:8px 10px 13px;border-radius:19px;border:1px solid #56618c;box-shadow:inset 0 2px #aabfff44,inset 0 -3px #171e3a,0 4px #06081b,0 -8px 30px #0a1024;background:linear-gradient(155deg,#404d78,#1a203f 55%,#333e63);gap:9px}
+aside{padding-top:4px;color:#93b2e4}
+footer button{height:clamp(43px,6.4dvh,58px);font-size:19px}
+#rx svg{color:#75faff;filter:drop-shadow(0 0 4px #11cced88)}
+#ry svg{color:#e0afff;filter:drop-shadow(0 0 4px #cb79ff88)}
+#action{background:linear-gradient(160deg,#a0fff2,#38eace 53%,#2ed7c6);border:1px solid #80ffee;box-shadow:inset 0 2px #e1fff8aa,inset 0 -2px #23bcac,0 4px #087873,0 6px #071929,0 0 16px #55ffe436;text-shadow:0 1px #cafffb80}
+button:active:not(:disabled),#action:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #05153255,0 1px #070b20}
+#hint{font-size:11px;color:#aebce1}
+section:before,section:after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:24%;height:3px;background:linear-gradient(90deg,transparent,#71fff3,transparent);filter:drop-shadow(0 0 5px #27e7ff);pointer-events:none}
+section:after{bottom:8px;opacity:.45}
+@media(max-width:355px){.row{padding:5px}.row b{font-size:16px}footer{gap:5px;padding-inline:6px}footer button{gap:2px}#action{font-size:13px}header button{padding:0 7px}}
+@media(max-height:520px){.row{padding:1px 8px;margin-top:4px}footer{padding:3px 8px 7px}#next{height:31px}footer button{height:34px}}
+</style>
+</head><body><main>
 <header><h1>TILT <em>DROP</em></h1>
 <button id="tilt"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2" transform="rotate(22 12 12)"/><path d="M9 17h1"/></svg><span id="mode">기울기</span></button>
 <button id="view" aria-label="위에서 보기" title="시점 변경 (V)"><svg viewBox="0 0 24 24"><path d="M12 2 22 8 12 14 2 8Z M2 8v9l10 5 10-5V8 M12 14v8"/></svg></button>
@@ -224,7 +249,7 @@ function draw(){
 const mobile=matchMedia('(pointer:coarse)').matches
 let sensor=false,asked=false,base=null,tiltX=0,tiltZ=0,nextMove=0,lastReading=0,timer,drag=null
 function help(note){
- $('hint').textContent=note||(sensor?'기울여 이동 · 기울기 버튼을 누르면 해제':mobile?'보드를 쓸어 이동 · 기울기 버튼으로 센서 켜기':'방향키 이동  ·  X / Y 회전  ·  Space 낙하  ·  V 시점')
+ $('hint').textContent=note||(sensor?'12° 이상 기울여 이동 · 기울기 버튼으로 해제':mobile?'보드를 쓸어 이동 · 기울기 버튼으로 센서 켜기':'방향키 이동  ·  X / Y 회전  ·  Space 낙하  ·  V 시점')
 }
 function disableTilt(note){
  clearTimeout(timer);sensor=false;base=null;tiltX=tiltZ=0
@@ -246,7 +271,7 @@ function readTilt(e){
  let x=e.gamma*Math.cos(a)+e.beta*Math.sin(a),z=e.beta*Math.cos(a)-e.gamma*Math.sin(a)
  lastReading=performance.now()
  if(!base||base.a!==a){base={x,z,a};tiltX=tiltZ=0;help();return}
- tiltX=x-base.x;tiltZ=z-base.z
+ tiltX+=.25*(x-base.x-tiltX);tiltZ+=.25*(z-base.z-tiltZ)
 }
 $('tilt').onclick=()=>sensor?disableTilt():enableTilt()
 $('view').onclick=()=>{topView=!topView;$('view').classList.toggle('on',topView);resize()}
@@ -272,18 +297,24 @@ addEventListener('keydown',e=>{
  if(k==='escape'||k==='p'){if(state==='paused')action();else pauseGame()}
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
+let direction=0,heldFrom=0
+function updateTilt(now){
+ if(!sensor||!base||drag||now-lastReading>260){direction=nextMove=0;return}
+ let x=Math.abs(tiltX),z=Math.abs(tiltZ),m=Math.max(x,z)
+ if(m<12){direction=nextMove=0;return}
+ let horizontal=x>=z
+ if(direction&&Math.abs(x-z)<3)horizontal=Math.abs(direction)===1
+ let d=horizontal?Math.sign(tiltX):2*Math.sign(tiltZ)
+ if(direction!==d){direction=d;heldFrom=now;nextMove=0;return}
+ if(now-heldFrom<140||now<nextMove)return
+ move(horizontal?d:0,horizontal?0:d/2)
+ nextMove=now+(nextMove?Math.max(210,360-(m-12)*10):500)
+}
 let then=performance.now()
 function frame(now){
  let dt=Math.min(100,now-then);then=now
  if(state==='play'){
- if(sensor&&base&&!drag&&now-lastReading<500){
- let x=Math.abs(tiltX),z=Math.abs(tiltZ),m=Math.max(x,z)
- if(m<6)nextMove=0
- else if(now>=nextMove){
- move(x>=z?Math.sign(tiltX):0,z>x?Math.sign(tiltZ):0)
- nextMove=now+(nextMove?Math.max(95,320-m*10):330)
- }
- }
+ updateTilt(now)
  if(valid(lower(active))){
  ground=0;fall+=dt
  if(fall>=Math.max(320,1050-count*20)){active=lower(active);fall=0;dirty=true}
@@ -302,6 +333,7 @@ for(let [type,x,z] of [[3,0,2],[2,1,4],[1,2,7],[4,5,8],[5,7,2],[6,8,6],[4,4,1],[
 help(mobile?'시작할 때 휴대폰을 편한 각도로 잡아 주세요':'방향키 이동  ·  X / Y 회전  ·  Space 시작  ·  V 시점')
 new ResizeObserver(resize).observe(canvas);resize();requestAnimationFrame(frame)
 </script></body></html>
+
 
 
 
