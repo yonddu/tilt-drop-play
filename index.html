@@ -357,7 +357,7 @@ addEventListener('blur',stopFast)
 addEventListener('keyup',e=>{if(e.key==='Shift')stopFast()})
 $('home').onclick=()=>{yaw=.145;pitch=.626;topView=false;$('view').classList.remove('on');resize()}
 $('view').onclick=()=>{topView=!topView;$('view').classList.toggle('on',topView);resize()}
-$('pause').onclick=pauseGame;$('rx').onclick=()=>rotate('x');$('ry').onclick=()=>rotate('y');$('action').onclick=action
+$('pause').onclick=pauseGame;$('rx').onclick=()=>rotate('y');$('ry').onclick=()=>rotate('x');$('action').onclick=action
 canvas.onpointerdown=e=>{
  if(drag)return
  const rect=canvas.getBoundingClientRect()
