@@ -50,9 +50,17 @@ section:after{bottom:8px;opacity:.45}
 @media(max-width:355px){.row{padding:5px}.row b{font-size:16px}footer{gap:5px;padding-inline:6px}footer button{gap:2px}#action{font-size:13px}header button{padding:0 7px}}
 @media(max-height:520px){.row{padding:1px 8px;margin-top:4px}footer{padding:3px 8px 7px}#next{height:31px}footer button{height:34px}}
 </style>
-</head><body><main>
+<style>
+footer{gap:6px;padding-inline:7px}aside{width:16%}
+footer button{min-width:0;padding:0;gap:2px}
+#soft{flex:1.24;font-size:14px;color:#ffe89b}
+#soft.held{transform:translateY(4px);background:#51402a;box-shadow:inset 0 2px 7px #120f22}
+#action{flex:1.7;font-size:14px}
+#home{font-size:12px}
+@media(max-width:360px){footer{gap:4px}footer svg{width:16px}#action,#soft{font-size:12px}#hint{font-size:10px}}
+</style></head><body><main>
 <header><h1>TILT <em>DROP</em></h1>
-<button id="tilt"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2" transform="rotate(22 12 12)"/><path d="M9 17h1"/></svg><span id="mode">기울기</span></button>
+<button id="home" aria-label="시점 초기화">↺ 기본 시점</button>
 <button id="view" aria-label="위에서 보기" title="시점 변경 (V)"><svg viewBox="0 0 24 24"><path d="M12 2 22 8 12 14 2 8Z M2 8v9l10 5 10-5V8 M12 14v8"/></svg></button>
 <button id="pause" aria-label="일시 정지" disabled><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14M16 5v14"/></svg></button></header>
 <div class="row"><span>점수<b id="points">00000</b></span><span>라인<b id="lines">0</b></span><span>높이<b id="height">0/10</b></span></div>
@@ -61,7 +69,7 @@ section:after{bottom:8px;opacity:.45}
 <footer><aside>NEXT<canvas id="next" width="200" height="90"></canvas></aside>
 <button id="rx" aria-label="X축 회전"><svg viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 6M5 3v5h5M1 12h22"/></svg>X</button>
 <button id="ry" aria-label="Y축 회전"><svg viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 6M5 3v5h5M12 1v22"/></svg>Y</button>
-<button id="action">▶ 시작</button></footer></main>
+<button id="soft" aria-label="누르는 동안 빠르게 내리기">↓ 가속</button><button id="action">▶ 시작</button></footer></main>
 <script>
 'use strict'
 const $=id=>document.getElementById(id), canvas=$('board'),ctx=canvas.getContext('2d'), mini=$('next').getContext('2d')
@@ -85,7 +93,13 @@ function spawn(nextType){
  if(!valid(active))finish()
 }
 function cells(p){return p.s.map(([x,y,z])=>[x+p.x,y+p.y,z+p.z])}
-function valid(p){return cells(p).every(([x,y,z])=>x>=0&&x<10&&z>=0&&z<10&&y>=0&&y<=11&&grid[index(x,y,z)]==null)}
+function valid(p){
+ return cells(p).every(([x,y,z])=>{
+ if(x<0||x>=10||z<0||z>=10||y<0||y>11)return false
+ for(let h=y;h<10;h++)if(grid[index(x,h,z)]!=null)return false
+ return true
+ })
+}
 function lower(p){return {...p,y:p.y-1}}
 function landing(){let p=active;while(valid(lower(p)))p=lower(p);return p}
 function attempt(p){
@@ -97,12 +111,42 @@ function move(x,z){if(state==='play')return attempt({...active,x:active.x+x,z:ac
 function rotate(axis){
  if(!['play','ready'].includes(state))return
  let s=active.s.map(([x,y,z])=>axis==='x'?[x,-z,y]:[z,y,-x])
- for(let [x,y,z] of [[0,0,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[2,0,0],[-2,0,0],[0,0,2],[0,0,-2],[0,2,0]]){
- if(attempt({...active,s,x:active.x+x,y:active.y+y,z:active.z+z}))return
- }
+ // Correct wall and floor overflow only. Never kick across another piece.
+ const coords=cells({...active,s})
+ const adjust=i=>Math.max(0,-Math.min(...coords.map(p=>p[i])))-Math.max(0,Math.max(...coords.map(p=>p[i]))-9)
+ attempt({...active,s,x:active.x+adjust(0),z:active.z+adjust(2),y:active.y+Math.max(0,-Math.min(...coords.map(p=>p[1])))})
 }
 const range=Array.from({length:10},(_,i)=>i)
 const paths=range.flatMap(i=>[range.map(x=>10*i+x),range.map(z=>10*z+i)]).concat([range.map(i=>11*i),range.map(i=>9+9*i)])
+let owners=[],serial=0
+function settle(){
+ const seen=new Set(),groups=[]
+ grid.forEach((value,i)=>{
+ if(value==null||seen.has(i))return
+ const part=[i];seen.add(i)
+ for(const j of part){
+ const x=j%10,z=Math.floor(j/10)%10
+ for(const k of [j-100,j+100,x?j-1:-1,x<9?j+1:-1,z?j-10:-1,z<9?j+10:-1]){
+ if(grid[k]!=null&&owners[k]===owners[i]&&!seen.has(k)){part.push(k);seen.add(k)}
+ }
+ }
+ groups.push(part)
+ })
+ // Assign new IDs to fragments so they remain independent on later clears.
+ for(const part of groups){serial++;for(const j of part)owners[j]=serial}
+ let moved
+ do{
+ moved=false
+ for(const part of groups){
+ if(part.some(j=>j<100||(grid[j-100]!=null&&owners[j-100]!==owners[j])))continue
+ part.sort((a,b)=>a-b)
+ for(let n=0;n<part.length;n++){
+ let j=part[n];grid[j-100]=grid[j];owners[j-100]=owners[j];grid[j]=null;owners[j]=null;part[n]-=100
+ }
+ moved=true
+ }
+ }while(moved)
+}
 function clearLines(){
  for(let chain=1;;chain++){
  let removed=new Set(),n=0
@@ -115,15 +159,13 @@ function clearLines(){
  for(let k=0;k<5;k++)particles.push({pos:[i%10+.5,Math.floor(i/100)+.5,Math.floor(i/10)%10+.5],color:palette[grid[i]][0],t:0,v:[Math.random()*5-2.5,Math.random()*6,Math.random()*5-2.5]})
  grid[i]=null
  }
- for(let i=0;i<100;i++){
- let h=0
- for(let y=0;y<10;y++){let c=grid[i+y*100];grid[i+y*100]=null;if(c!=null)grid[i+100*h++]=c}
- }
+ settle()
  }
 }
 function lock(){
  const blocks=cells(active)
- for(let [x,y,z]of blocks)grid[index(x,y,z)]=active.type
+ serial++;for(let [x,y,z]of blocks){const j=index(x,y,z);grid[j]=active.type;owners[j]=serial}
+ stopFast()
  active=null;dirty=true
  if(blocks.some(p=>p[1]>=9)){finish();return}
  score+=blocks.length;clearLines();spawn();hud()
@@ -138,36 +180,47 @@ function finish(){
 }
 function pauseGame(){
  if(state!=='play')return
- state='paused';$('pause').disabled=true;$('action').textContent='▶ 계속'
+ stopFast();state='paused';$('pause').disabled=true;$('action').textContent='▶ 계속'
  $('msg').hidden=false;$('msg').innerHTML='<strong>일시 정지</strong>한 층에서 가로 · 세로 · 대각선<br>10칸을 채우면 사라집니다.<br>10층에 고정되면 게임 오버'
 }
 function action(){
  if(state==='play'){active=landing();lock();return}
  if(state!=='paused'){
  let shape=state==='ready'?active.s:shapes[0]
- grid=[];particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
+ grid=[];owners=[];serial=0;particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
  }
  state='play';$('msg').hidden=true;$('action').textContent='⇊ 바로 놓기';$('pause').disabled=false;dirty=true
- if(sensor){base=null;tiltX=tiltZ=0}
- else if(mobile&&!asked)enableTilt()
  help()
 }
-let W,H,scale,ox,oy
+let W,H,scale,ox,oy,yaw=.145,pitch=.626,hull=[]
 function raw(x,y,z){
  x-=5;z-=5;y-=5
  if(topView)return [x,z]
- let d=.145*x+.9894*z,f=40/(40-.81*d-.586*y)
- return [(.9894*x-.145*z)*f,(.586*d-.81*y)*f]
+ const d=Math.sin(yaw)*x+Math.cos(yaw)*z, f=40/(40-Math.cos(pitch)*d-Math.sin(pitch)*y)
+ return [(Math.cos(yaw)*x-Math.sin(yaw)*z)*f,(Math.sin(pitch)*d-Math.cos(pitch)*y)*f]
+}
+function outline(points){
+ const cross=([x,y],[u,v],[a,b])=>(u-x)*(b-y)-(v-y)*(a-x)
+ function half(list){
+ const h=[]
+ for(const p of list){while(h.length>1&&cross(h.at(-2),h.at(-1),p)<=0)h.pop();h.push(p)}
+ h.pop();return h
+ }
+ points.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+ return [...half(points),...half(points.reverse())]
+}
+function inside(x,y){
+ return hull.every(([a,b],i)=>{const [u,v]=hull[(i+1)%hull.length];return (u-a)*(y-b)>=(v-b)*(x-a)})
 }
 function P(...a){let [u,v]=raw(...a);return [ox+u*scale,oy+v*scale]}
 function resize(){
  W=canvas.clientWidth;H=canvas.clientHeight
  let r=Math.min(2,devicePixelRatio)
- canvas.width=W*r;canvas.height=H*r;ctx.setTransform(r,0,0,r,0,0)
+ if(canvas.width!==Math.floor(W*r)||canvas.height!==Math.floor(H*r)){canvas.width=W*r;canvas.height=H*r}ctx.setTransform(r,0,0,r,0,0)
  let a=[]
  for(let x of [0,10])for(let z of [0,10])for(let y of [0,10])a.push(raw(x,y,z))
  let [l,t]=[0,1].map(i=>Math.min(...a.map(p=>p[i]))),[right,b]=[0,1].map(i=>Math.max(...a.map(p=>p[i])))
- scale=Math.min((W-14)/(right-l),(H-24)/(b-t));ox=(W-scale*(right+l))/2;oy=(H-scale*(b+t))/2;dirty=true
+ scale=Math.min((W-14)/(right-l),(H-24)/(b-t));ox=(W-scale*(right+l))/2;oy=(H-scale*(b+t))/2;hull=outline(a.map(([x,y])=>[ox+x*scale,oy+y*scale]));dirty=true
 }
 function path(c,pts,fill,stroke,w=1,close=true){
  c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(close)c.closePath()
@@ -176,12 +229,13 @@ function path(c,pts,fill,stroke,w=1,close=true){
 function line(a,b,color,w=1){path(ctx,[P(...a),P(...b)],null,color,w,false)}
 const ring=y=>[[0,y,0],[10,y,0],[10,y,10],[0,y,10]].map(v=>P(...v))
 function cube(c,project,x,y,z,type,ghost=false,live=false){
- let q=(a,b,d)=>project(x+.035+.93*a,y+.035+.93*b,z+.035+.93*d)
+ const ex=c===mini?100:5+40*Math.cos(pitch)*Math.sin(yaw),ez=c===mini?100:5+40*Math.cos(pitch)*Math.cos(yaw)
+ let q=(a,b,d)=>project(x+.035+.93*(ex<x?1-a:a),y+.035+.93*b,z+.035+.93*(ez<z?1-d:d))
  let A=q(0,1,0),B=q(1,1,0),C=q(1,1,1),D=q(0,1,1),E=q(1,0,0),F=q(1,0,1),G=q(0,0,1)
  let colors=palette[type]
  c.lineJoin='round'
  function face(pts,i){path(c,pts,ghost?colors[1]+'48':colors[i],ghost?colors[0]:'#0a102c',ghost?1.35:1)}
- if(!topView||c===mini){face([B,E,F,C],2);face([D,C,F,G],1)}
+ if(!topView||c===mini){if(ex<x||ex>x+1)face([B,E,F,C],2);if(ez<z||ez>z+1)face([D,C,F,G],1)}
  face([A,B,C,D],0)
  if(!ghost){
  path(c,[A,B,C,D].map(([u,v])=>[u*.81+.095*(A[0]+C[0]),v*.81+.095*(A[1]+C[1])]),colors[1]+'70','#ffffff66',.75)
@@ -204,14 +258,15 @@ function draw(){
  path(ctx,floor,'#182651','#91abff',2);ctx.shadowBlur=0
  if(!topView){
  for(let x of [0,10])for(let z of [0,10])line([x,0,z],[x,10,z],'#728eff85',1.2)
+ const bx=Math.sin(yaw)<0?10:0,bz=Math.cos(yaw)<0?10:0
  for(let y=1;y<=9;y++){
- line([0,y,0],[10,y,0],'#748edf33')
- line([0,y,0],[0,y,10],'#748edf33')
- line([0,y,10],[.22,y,10],'#bed1ffac',1.5)
+ line([0,y,bz],[10,y,bz],'#748edf33')
+ line([bx,y,0],[bx,y,10],'#748edf33')
+ line([bx,y,10-bz],[bx?9.78:.22,y,10-bz],'#bed1ffac',1.5)
  }
  for(let i=1;i<10;i++){
- line([i,0,0],[i,10,0],'#748edf27')
- line([0,0,i],[0,10,i],'#748edf27')
+ line([i,0,bz],[i,10,bz],'#748edf27')
+ line([bx,0,i],[bx,10,i],'#748edf27')
  }
  path(ctx,ring(10),'#ff608606','#ff7088ac',1.4)
  ctx.setLineDash([4,5]);path(ctx,ring(9),null,'#ff718781');ctx.setLineDash([])
@@ -233,7 +288,9 @@ function draw(){
  }
  for(let p of a)all.push([...p,active.type,false,true])
  }
- all.sort(order)
+ const ex=4.5+40*Math.cos(pitch)*Math.sin(yaw),ez=4.5+40*Math.cos(pitch)*Math.cos(yaw)
+ const dist=p=>(p[0]-ex)**2+(p[2]-ez)**2
+ all.sort((a,b)=>a[1]-b[1]||dist(b)-dist(a))
  for(let [x,y,z,type,ghost,live] of all){
  if(live){ctx.shadowColor=palette[type][1];ctx.shadowBlur=12}
  cube(ctx,P,x,y,z,type,ghost,live);ctx.shadowBlur=0
@@ -246,44 +303,43 @@ function draw(){
  }
  dirty=false
 }
-const mobile=matchMedia('(pointer:coarse)').matches
-let sensor=false,asked=false,base=null,tiltX=0,tiltZ=0,nextMove=0,lastReading=0,timer,drag=null
-function help(note){
- $('hint').textContent=note||(sensor?'12° 이상 기울여 이동 · 기울기 버튼으로 해제':mobile?'보드를 쓸어 이동 · 기울기 버튼으로 센서 켜기':'방향키 이동  ·  X / Y 회전  ·  Space 낙하  ·  V 시점')
+const mobile=matchMedia('(pointer:coarse)').matches||globalThis.navigator?.maxTouchPoints>0
+let drag=null,fast=false
+function help(){$('hint').textContent=mobile?'안쪽 드래그 이동 · 바깥 드래그 시점 · 가속은 길게':'안쪽 이동 · 바깥 시점 회전 · Shift 가속 · Space 낙하'}
+function stopFast(){fast=false;$('soft').classList.remove('held')}
+function fastDown(){
+ if(state!=='play'||fast)return
+ fast=true;$('soft').classList.add('held');fall=0
+ if(valid(lower(active))){active=lower(active);dirty=true}
 }
-function disableTilt(note){
- clearTimeout(timer);sensor=false;base=null;tiltX=tiltZ=0
- removeEventListener('deviceorientation',readTilt);$('tilt').classList.remove('on');$('mode').textContent='기울기';help(note)
-}
-async function enableTilt(){
- asked=true
- try{
- if(!window.DeviceOrientationEvent)throw Error()
- if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error()
- sensor=true;base=null;lastReading=0;$('tilt').classList.add('on');$('mode').textContent='기울기 켬';help('편한 각도로 잠시 고정하세요')
- addEventListener('deviceorientation',readTilt)
- timer=setTimeout(()=>{if(!base)disableTilt('센서 응답 없음 · 보드를 쓸어 이동하세요')},2400)
- }catch{disableTilt('센서 사용 불가 · HTTPS와 권한을 확인하거나 쓸어 이동하세요')}
-}
-function readTilt(e){
- if(!sensor||e.beta==null||e.gamma==null)return
- let a=(screen.orientation?.angle??window.orientation??0)*Math.PI/180
- let x=e.gamma*Math.cos(a)+e.beta*Math.sin(a),z=e.beta*Math.cos(a)-e.gamma*Math.sin(a)
- lastReading=performance.now()
- if(!base||base.a!==a){base={x,z,a};tiltX=tiltZ=0;help();return}
- tiltX+=.25*(x-base.x-tiltX);tiltZ+=.25*(z-base.z-tiltZ)
-}
-$('tilt').onclick=()=>sensor?disableTilt():enableTilt()
+$('soft').onpointerdown=e=>{e.preventDefault();$('soft').setPointerCapture(e.pointerId);fastDown()}
+$('soft').onpointerup=$('soft').onpointercancel=$('soft').onlostpointercapture=stopFast
+addEventListener('blur',stopFast)
+addEventListener('keyup',e=>{if(e.key==='Shift')stopFast()})
+$('home').onclick=()=>{yaw=.145;pitch=.626;topView=false;$('view').classList.remove('on');resize()}
 $('view').onclick=()=>{topView=!topView;$('view').classList.toggle('on',topView);resize()}
 $('pause').onclick=pauseGame;$('rx').onclick=()=>rotate('x');$('ry').onclick=()=>rotate('y');$('action').onclick=action
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
-canvas.onlostpointercapture=()=>drag=null
+canvas.onpointerdown=e=>{
+ if(drag)return
+ const rect=canvas.getBoundingClientRect()
+ canvas.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,orbit:!inside(e.clientX-rect.left,e.clientY-rect.top),u:0,v:0}
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null}
 canvas.onpointermove=e=>{
- if(!drag)return
- let step=Math.max(17,Math.min(42,scale*.84))
- for(let i=0;i<2;i++){
- let d=(i?e.clientY:e.clientX)-drag[i]
- while(Math.abs(d)>=step){let k=Math.sign(d);move(i?0:k,i?k:0);drag[i]+=k*step;d-=k*step}
+ if(!drag||drag.id!==e.pointerId)return
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ drag.x=e.clientX;drag.y=e.clientY
+ if(drag.orbit){
+ if(topView){topView=false;pitch=1.32;yaw=0;$('view').classList.remove('on')}
+ yaw-=dx*.011;pitch=Math.min(1.35,Math.max(.26,pitch+dy*.007));resize();return
+ }
+ const step=Math.max(17,Math.min(42,scale*.84)),angle=topView?0:yaw
+ drag.u+=dx*Math.cos(angle)+dy*Math.sin(angle)
+ drag.v+=dy*Math.cos(angle)-dx*Math.sin(angle)
+ while(Math.max(Math.abs(drag.u),Math.abs(drag.v))>=step){
+ const axis=Math.abs(drag.u)>=Math.abs(drag.v)?'u':'v',k=Math.sign(drag[axis])
+ move(axis==='u'?k:0,axis==='v'?k:0);drag[axis]-=k*step
  }
 }
 addEventListener('keydown',e=>{
@@ -291,33 +347,21 @@ addEventListener('keydown',e=>{
  if(dir){e.preventDefault();move(...dir);return}
  if(k===' ')e.preventDefault()
  if(e.repeat)return
+ if(k==='shift')fastDown()
  if(k==='x'||k==='y')rotate(k)
  if(k==='v')$('view').click()
  if(k===' ')action()
  if(k==='escape'||k==='p'){if(state==='paused')action();else pauseGame()}
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
-let direction=0,heldFrom=0
-function updateTilt(now){
- if(!sensor||!base||drag||now-lastReading>260){direction=nextMove=0;return}
- let x=Math.abs(tiltX),z=Math.abs(tiltZ),m=Math.max(x,z)
- if(m<12){direction=nextMove=0;return}
- let horizontal=x>=z
- if(direction&&Math.abs(x-z)<3)horizontal=Math.abs(direction)===1
- let d=horizontal?Math.sign(tiltX):2*Math.sign(tiltZ)
- if(direction!==d){direction=d;heldFrom=now;nextMove=0;return}
- if(now-heldFrom<140||now<nextMove)return
- move(horizontal?d:0,horizontal?0:d/2)
- nextMove=now+(nextMove?Math.max(210,360-(m-12)*10):500)
-}
 let then=performance.now()
 function frame(now){
  let dt=Math.min(100,now-then);then=now
  if(state==='play'){
- updateTilt(now)
+
  if(valid(lower(active))){
  ground=0;fall+=dt
- if(fall>=Math.max(320,1050-count*20)){active=lower(active);fall=0;dirty=true}
+ if(fall>=(fast?85:Math.max(320,1050-count*20))){active=lower(active);fall=0;dirty=true}
  }else if((ground+=dt)>=600)lock()
  }
  if(particles.length){particles=particles.filter(p=>(p.t+=dt/1000)<.65);dirty=true}
@@ -330,9 +374,11 @@ for(let [type,x,z] of [[3,0,2],[2,1,4],[1,2,7],[4,5,8],[5,7,2],[6,8,6],[4,4,1],[
  let i=index(x+a,0,z+c);while(grid[i]!=null)i+=100;grid[i]=type
  }
 }
-help(mobile?'시작할 때 휴대폰을 편한 각도로 잡아 주세요':'방향키 이동  ·  X / Y 회전  ·  Space 시작  ·  V 시점')
+help()
 new ResizeObserver(resize).observe(canvas);resize();requestAnimationFrame(frame)
 </script></body></html>
+
+
 
 
 
