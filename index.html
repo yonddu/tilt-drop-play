@@ -40,7 +40,7 @@ b{color:#76ffee;text-shadow:0 0 9px #29ffe878}
 footer{position:relative;padding:8px 10px 13px;border-radius:19px;border:1px solid #56618c;box-shadow:inset 0 2px #aabfff44,inset 0 -3px #171e3a,0 4px #06081b,0 -8px 30px #0a1024;background:linear-gradient(155deg,#404d78,#1a203f 55%,#333e63);gap:9px}
 aside{padding-top:4px;color:#93b2e4}
 footer button{height:clamp(43px,6.4dvh,58px);font-size:19px}
-#rz svg{color:#75faff;filter:drop-shadow(0 0 4px #11cced88)}
+#rx svg{color:#75faff;filter:drop-shadow(0 0 4px #11cced88)}
 #ry svg{color:#e0afff;filter:drop-shadow(0 0 4px #cb79ff88)}
 #action{background:linear-gradient(160deg,#a0fff2,#38eace 53%,#2ed7c6);border:1px solid #80ffee;box-shadow:inset 0 2px #e1fff8aa,inset 0 -2px #23bcac,0 4px #087873,0 6px #071929,0 0 16px #55ffe436;text-shadow:0 1px #cafffb80}
 button:active:not(:disabled),#action:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #05153255,0 1px #070b20}
@@ -72,18 +72,18 @@ button.on{background:#56edff;box-shadow:inset 0 -4px #15b9e3,0 3px var(--ink)}
 .row b,#height{font-weight:900;text-shadow:none;color:#ffdf26}
 #lines{color:#42ffad}#height{color:#ff7074}
 footer{background:#5372b7;border:3px solid var(--ink);box-shadow:inset 0 3px #91baff,inset 0 -4px #2b4686,0 4px var(--ink);gap:5px}
-#rz{background:#42edff;box-shadow:inset 0 -5px #00b8e1,0 3px var(--ink)}
+#rx{background:#42edff;box-shadow:inset 0 -5px #00b8e1,0 3px var(--ink)}
 #ry{background:#d6a1ff;box-shadow:inset 0 -5px #ae5afa,0 3px var(--ink)}
-#rz svg,#ry svg{filter:none;color:var(--ink);stroke-width:2.4}
+#rx svg,#ry svg{filter:none;color:var(--ink);stroke-width:2.4}
 #soft{color:var(--ink)}
 #action{background:#ffe42a;box-shadow:inset 0 -5px #ffa800,0 3px var(--ink)}
-footer button:active,#rz:active,#ry:active,#soft.held,#action:active{background:#fff3a0;box-shadow:inset 0 3px #0002;transform:translateY(3px)}
+footer button:active,#rx:active,#ry:active,#soft.held,#action:active{background:#fff3a0;box-shadow:inset 0 3px #0002;transform:translateY(3px)}
 #hint{color:#e6f2ff;text-shadow:0 1px #091027}
 section:before,section:after{display:none}
 </style><style>
-#rz,#ry{font-size:clamp(11px,3.4vw,14px);line-height:1.2;letter-spacing:-.4px;padding-bottom:3px}
-#rz span,#ry span{display:block}
-@media(max-height:520px){#rz,#ry{font-size:11px;line-height:1.05}}
+#rx,#ry{font-size:clamp(11px,3.4vw,14px);line-height:1.2;letter-spacing:-.4px;padding-bottom:3px}
+#rx span,#ry span{display:block}
+@media(max-height:520px){#rx,#ry{font-size:11px;line-height:1.05}}
 </style></head><body><main>
 <header><h1>TILT <em>DROP</em></h1>
 <button id="home" aria-label="시점 초기화">↺ 기본 시점</button>
@@ -93,8 +93,8 @@ section:before,section:after{display:none}
 <section><canvas id="board"></canvas><div id="msg" hidden></div></section>
 <div id="hint"></div>
 <footer><aside>NEXT<canvas id="next" width="200" height="90"></canvas></aside>
-<button id="rz" aria-label="가로축 회전"><span>가로축<br>회전</span></button>
-<button id="ry" aria-label="세로축 회전"><span>세로축<br>회전</span></button>
+<button id="rx" aria-label="가로회전"><span>가로<br>회전</span></button>
+<button id="ry" aria-label="세로회전"><span>세로<br>회전</span></button>
 <button id="soft" aria-label="누르는 동안 빠르게 내리기">↓ 가속</button><button id="action">▶ 시작</button></footer></main>
 <script>
 'use strict'
@@ -143,7 +143,7 @@ function attempt(p){
 function move(x,z){if(state==='play')return attempt({...active,x:active.x+x,z:active.z+z})}
 function rotate(axis){
  if(!['play','ready'].includes(state))return
- let s=active.s.map(([x,y,z])=>axis==='z'?[-y,x,z]:[z,y,-x])
+ let s=active.s.map(([x,y,z])=>axis==='x'?[x,-z,y]:[z,y,-x])
  // Correct wall and floor overflow only. Never kick across another piece.
  const coords=cells({...active,s})
  const adjust=i=>Math.max(0,-Math.min(...coords.map(p=>p[i])))-Math.max(0,Math.max(...coords.map(p=>p[i]))-9)
@@ -357,7 +357,7 @@ addEventListener('blur',stopFast)
 addEventListener('keyup',e=>{if(e.key==='Shift')stopFast()})
 $('home').onclick=()=>{yaw=.145;pitch=.626;topView=false;$('view').classList.remove('on');resize()}
 $('view').onclick=()=>{topView=!topView;$('view').classList.toggle('on',topView);resize()}
-$('pause').onclick=pauseGame;$('rz').onclick=()=>rotate('z');$('ry').onclick=()=>rotate('y');$('action').onclick=action
+$('pause').onclick=pauseGame;$('rx').onclick=()=>rotate('x');$('ry').onclick=()=>rotate('y');$('action').onclick=action
 canvas.onpointerdown=e=>{
  if(drag)return
  const rect=canvas.getBoundingClientRect()
@@ -387,7 +387,7 @@ addEventListener('keydown',e=>{
  if(k===' ')e.preventDefault()
  if(e.repeat)return
  if(k==='shift')fastDown()
- if(k==='z'||k==='y')rotate(k)
+ if(k==='x'||k==='y')rotate(k)
  if(k==='v')$('view').click()
  if(k===' ')action()
  if(k==='escape'||k==='p'){if(state==='paused')action();else pauseGame()}
@@ -416,6 +416,7 @@ for(let [type,x,z] of [[3,0,2],[2,1,4],[1,2,7],[4,5,8],[5,7,2],[6,8,6],[4,4,1],[
 help()
 new ResizeObserver(resize).observe(canvas);resize();requestAnimationFrame(frame)
 </script></body></html>
+
 
 
 
