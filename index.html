@@ -231,9 +231,9 @@ function attempt(p){
  if(ground&&resets<9){ground=0;resets++}
  active=p;dirty=true;return true
 }
-function move(x,z){if(state==='play')return attempt({...active,x:active.x+x,z:active.z+z})}
+function move(x,z){if(state==='play'&&active)return attempt({...active,x:active.x+x,z:active.z+z})}
 function rotate(axis){
- if(!['play','ready'].includes(state))return
+ if(!active||!['play','ready'].includes(state))return
  const rod=active.type===4||active.type===6
  const upright=rod&&active.s.some(p=>p[1]!==0)
  let plane=active.plane||'x'
@@ -249,6 +249,27 @@ function rotate(axis){
 const range=Array.from({length:10},(_,i)=>i)
 const paths=range.flatMap(i=>[range.map(x=>10*i+x),range.map(z=>10*z+i)]).concat([range.map(i=>11*i),range.map(i=>9+9*i)])
 let owners=[],serial=0
+// Resolve scoring immediately. Play each cascade from its own board snapshot.
+const waves=[]
+function lift(wave,distance){
+ if(!distance)return 0
+ const t=wave.time-45
+ if(t<=0)return distance
+ if(t<wave.fall)return distance*(1-(t/wave.fall)**2)
+ const after=t-wave.fall
+ const u=after<220?after/220:(after-220)/140
+ const height=Math.min(.78,.48*Math.sqrt(distance))*(after<220?1:.36)
+ return u>=1?0:height*4*u*(1-u)
+}
+function advanceWave(dt){
+ const wave=waves[0]
+ wave.time+=dt;dirty=true
+ if(wave.time>=wave.end){
+ waves.shift()
+ if(waves.length)particles.push(...waves[0].sparks)
+ else spawn()
+ }
+}
 function settle(){
  const seen=new Set(),groups=[]
  grid.forEach((value,i)=>{
@@ -264,6 +285,7 @@ function settle(){
  })
  // Assign new IDs to fragments so they remain independent on later clears.
  for(const part of groups){serial++;for(const j of part)owners[j]=serial}
+ const starts=groups.map(part=>Math.min(...part))
  let moved
  do{
  moved=false
@@ -276,8 +298,14 @@ function settle(){
  moved=true
  }
  }while(moved)
+ const drops=new Map()
+ groups.forEach((part,i)=>{
+ const distance=(starts[i]-Math.min(...part))/100
+ if(distance)for(const j of part)drops.set(j,distance)
+ })
+ return drops
 }
-function clearLines(){
+function clearLines(animate=false){
  for(let chain=1;;chain++){
  let removed=new Set(),n=0
  for(let y=0;y<10;y++)for(let path of paths)if(path.every(i=>grid[100*y+i]!=null)){
@@ -285,11 +313,17 @@ function clearLines(){
  }
  if(!n)return
  count+=n;score+=100*n*n*chain
+ const sparks=[]
  for(let i of removed){
- for(let k=0;k<5;k++)particles.push({pos:[i%10+.5,Math.floor(i/100)+.5,Math.floor(i/10)%10+.5],color:palette[grid[i]][0],t:0,v:[Math.random()*5-2.5,Math.random()*6,Math.random()*5-2.5]})
+ for(let k=0;k<5;k++)sparks.push({pos:[i%10+.5,Math.floor(i/100)+.5,Math.floor(i/10)%10+.5],color:palette[grid[i]][0],t:0,v:[Math.random()*5-2.5,Math.random()*6,Math.random()*5-2.5]})
  grid[i]=null
  }
- settle()
+ const drops=settle()
+ if(animate){
+ const fall=170*Math.sqrt(Math.max(0,...drops.values()))
+ if(!waves.length)particles.push(...sparks)
+ waves.push({board:grid.slice(),drops,sparks,time:0,fall,end:fall?45+fall+360:140})
+ }
  }
 }
 function lock(){
@@ -299,7 +333,7 @@ function lock(){
  stopFast()
  active=null;dirty=true
  if(blocks.some(p=>p[1]>=9)){finish();return}
- score+=blocks.length;clearLines();spawn();hud()
+ score+=blocks.length;clearLines(true);if(!waves.length)spawn();hud()
 }
 function hud(){
  $('points').textContent=String(score).padStart(5,'0');$('lines').textContent=count
@@ -382,10 +416,10 @@ async function ranking(finished){
 function action(confirmed=false){
  if($('entry').open||$('ladder').open)return
  if((state==='ready'||state==='over')&&confirmed!==true){enter();return}
- if(state==='play'){active=landing();lock();return}
+ if(state==='play'){if(!active)return;active=landing();lock();return}
  if(state!=='paused'){
  let shape=state==='ready'?active.s:shapes[0]
- elapsed=0;advanceClock(0);moves=[];pending=null;grid=[];owners=[];serial=0;particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
+ elapsed=0;advanceClock(0);waves.length=0;moves=[];pending=null;grid=[];owners=[];serial=0;particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
  }
  state='play';then=performance.now();$('msg').hidden=true;$('action').textContent='바로 놓기';$('pause').disabled=false;dirty=true
  help()
@@ -480,7 +514,12 @@ function draw(){
  line([i,0,0],[i,0,10],'#9ecbff89')
  }
  let all=[]
- grid.forEach((type,i)=>{if(type!=null)all.push([i%10,Math.floor(i/100),Math.floor(i/10)%10,type])})
+ const wave=waves[0],board=wave?.board??grid
+ board.forEach((type,i)=>{
+ if(type==null)return
+ const base=Math.floor(i/100),offset=wave?lift(wave,wave.drops.get(i)):0
+ all.push([i%10,base+offset,Math.floor(i/10)%10,type,false,false,base])
+ })
  if(active){
  let g=landing(),a=cells(active),land=cells(g)
  if(!topView){
@@ -494,11 +533,16 @@ function draw(){
  const ex=4.5+40*Math.cos(pitch)*Math.sin(yaw),ez=4.5+40*Math.cos(pitch)*Math.cos(yaw)
  const dist=p=>(p[0]-ex)**2+(p[2]-ez)**2
  all.sort((a,b)=>a[1]-b[1]||dist(b)-dist(a))
- for(let [x,y,z,type,ghost,live] of all){
+ for(let [x,y,z,type,ghost,live,base] of all){
  if(live){ctx.shadowColor='#0a0a20';ctx.shadowBlur=3}
- cube(ctx,P,x,y,z,type,ghost,live);ctx.shadowBlur=0
- if(topView&&!live&&grid[index(x,y+1,z)]==null){
- let [u,v]=P(x+.5,y,z+.5);ctx.fillStyle='#060820';ctx.textAlign='center';ctx.font=(scale>=48?24:12)+'px Arcade';ctx.lineWidth=2;ctx.strokeStyle='#ffffffaa';ctx.strokeText(y+1,u,v+scale*.15);ctx.fillText(y+1,u,v+scale*.15)
+ if(topView&&y>base){
+ const [u,v]=P(x+.5,y,z+.5),k=1-Math.min(.19,(y-base)*.36)
+ ctx.save();ctx.translate(u,v);ctx.scale(k,k);ctx.translate(-u,-v)
+ cube(ctx,P,x,y,z,type,ghost,live);ctx.restore()
+ }else cube(ctx,P,x,y,z,type,ghost,live)
+ ctx.shadowBlur=0
+ if(topView&&!live&&board[index(x,base+1,z)]==null){
+ let [u,v]=P(x+.5,y,z+.5);ctx.fillStyle='#060820';ctx.textAlign='center';ctx.font=(scale>=48?24:12)+'px Arcade';ctx.lineWidth=2;ctx.strokeStyle='#ffffffaa';ctx.strokeText(base+1,u,v+scale*.15);ctx.fillText(base+1,u,v+scale*.15)
  }
  }
  for(let {pos,v,t,color} of particles){
@@ -518,7 +562,7 @@ let drag=null,fast=false
 function help(){$('hint').textContent=mobile?'안쪽 드래그 이동 · 바깥 드래그 시점 · 가속은 길게':'안쪽 이동 · 바깥 시점 회전 · Shift 가속 · Space 낙하'}
 function stopFast(){fast=false;$('soft').classList.remove('held')}
 function fastDown(){
- if(state!=='play'||fast)return
+ if(!active||state!=='play'||fast)return
  fast=true;$('soft').classList.add('held');fall=0
  if(valid(lower(active))){active=lower(active);dirty=true}
 }
@@ -569,13 +613,16 @@ let then=performance.now()
 function frame(now){
  let duration=Math.max(0,now-then),dt=Math.min(100,duration);then=now
  if(state==='play'){
+ if(waves.length)advanceWave(dt)
+ else{
  advanceClock(duration)
  if(valid(lower(active))){
  ground=0;fall+=dt
  if(fall>=fallInterval()){active=lower(active);fall=0;dirty=true}
  }else if((ground+=dt)>=600)lock()
  }
- if(particles.length){particles=particles.filter(p=>(p.t+=dt/1000)<.65);dirty=true}
+ }
+ if(state!=='paused'&&particles.length){particles=particles.filter(p=>(p.t+=dt/1000)<.65);dirty=true}
  if(dirty)draw()
  requestAnimationFrame(frame)
 }
