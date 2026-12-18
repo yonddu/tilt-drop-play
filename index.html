@@ -58,12 +58,12 @@ footer button{min-width:0;padding:0;gap:2px}
 #action{flex:1.7;font-size:14px}
 #home{font-size:12px}
 @media(max-width:360px){footer{gap:4px}footer svg{width:16px}#action,#soft{font-size:12px}#hint{font-size:10px}}
-</style></head><body><main>
+</style><style>.row{padding-inline:8px}.row span+span{padding-left:2.5%}.row b{margin-left:3px;font-size:clamp(14px,4.5vw,19px)}#level{color:#ffe598;text-shadow:0 0 9px #ffac3377}</style></head><body><main>
 <header><h1>TILT <em>DROP</em></h1>
 <button id="home" aria-label="시점 초기화">↺ 기본 시점</button>
 <button id="view" aria-label="위에서 보기" title="시점 변경 (V)"><svg viewBox="0 0 24 24"><path d="M12 2 22 8 12 14 2 8Z M2 8v9l10 5 10-5V8 M12 14v8"/></svg></button>
 <button id="pause" aria-label="일시 정지" disabled><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14M16 5v14"/></svg></button></header>
-<div class="row"><span>점수<b id="points">00000</b></span><span>라인<b id="lines">0</b></span><span>높이<b id="height">0/10</b></span></div>
+<div class="row"><span>점수<b id="points">00000</b></span><span>LV<b id="level">1</b></span><span>라인<b id="lines">0</b></span><span>높이<b id="height">0/10</b></span></div>
 <section><canvas id="board"></canvas><div id="msg" hidden></div></section>
 <div id="hint"></div>
 <footer><aside>NEXT<canvas id="next" width="200" height="90"></canvas></aside>
@@ -187,9 +187,9 @@ function action(){
  if(state==='play'){active=landing();lock();return}
  if(state!=='paused'){
  let shape=state==='ready'?active.s:shapes[0]
- grid=[];owners=[];serial=0;particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
+ elapsed=0;advanceClock(0);grid=[];owners=[];serial=0;particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
  }
- state='play';$('msg').hidden=true;$('action').textContent='⇊ 바로 놓기';$('pause').disabled=false;dirty=true
+ state='play';then=performance.now();$('msg').hidden=true;$('action').textContent='⇊ 바로 놓기';$('pause').disabled=false;dirty=true
  help()
 }
 let W,H,scale,ox,oy,yaw=.145,pitch=.626,hull=[]
@@ -304,6 +304,13 @@ function draw(){
  dirty=false
 }
 const mobile=matchMedia('(pointer:coarse)').matches||globalThis.navigator?.maxTouchPoints>0
+let elapsed=0,level=1
+function advanceClock(dt){
+ elapsed+=dt
+ let nextLevel=Math.min(12,1+Math.floor(elapsed/45000))
+ if(nextLevel!==level){level=nextLevel;$('level').textContent=level}
+}
+function fallInterval(){return fast?85:Math.round(1050*Math.pow(.85,level-1))}
 let drag=null,fast=false
 function help(){$('hint').textContent=mobile?'안쪽 드래그 이동 · 바깥 드래그 시점 · 가속은 길게':'안쪽 이동 · 바깥 시점 회전 · Shift 가속 · Space 낙하'}
 function stopFast(){fast=false;$('soft').classList.remove('held')}
@@ -356,12 +363,12 @@ addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()})
 let then=performance.now()
 function frame(now){
- let dt=Math.min(100,now-then);then=now
+ let duration=Math.max(0,now-then),dt=Math.min(100,duration);then=now
  if(state==='play'){
-
+ advanceClock(duration)
  if(valid(lower(active))){
  ground=0;fall+=dt
- if(fall>=(fast?85:Math.max(320,1050-count*20))){active=lower(active);fall=0;dirty=true}
+ if(fall>=fallInterval()){active=lower(active);fall=0;dirty=true}
  }else if((ground+=dt)>=600)lock()
  }
  if(particles.length){particles=particles.filter(p=>(p.t+=dt/1000)<.65);dirty=true}
@@ -377,6 +384,8 @@ for(let [type,x,z] of [[3,0,2],[2,1,4],[1,2,7],[4,5,8],[5,7,2],[6,8,6],[4,4,1],[
 help()
 new ResizeObserver(resize).observe(canvas);resize();requestAnimationFrame(frame)
 </script></body></html>
+
+
 
 
 
