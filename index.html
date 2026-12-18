@@ -138,18 +138,55 @@ aside{width:17%;text-align:center;color:#a1eeff;background:#101437;border:3px so
 </style>
 
 
-</head><body><canvas id="sky" aria-hidden="true"></canvas><main>
+<style>
+header{gap:3px}
+#home{font-size:0;gap:0;padding:0 8px 5px}
+#rank{--cap:#ffe451;--edge:#eb9524}
+dialog{font:inherit;width:min(318px,94vw);padding:16px;color:#fff;background:#27255b;border:4px solid #070924;box-shadow:inset 0 4px #6869ae,inset 0 -5px #18183d;clip-path:var(--cut);text-align:center;max-height:92dvh;touch-action:pan-y}
+dialog *{touch-action:pan-y}
+dialog::backdrop{background:#060724ad}
+dialog h2{font:24px/1.3 Arcade;color:#ffe44d;text-shadow:0 3px #b55522,0 6px #121439;margin:2px 0 16px}
+dialog button{flex:1}dialog .go{--cap:#ffe451;--edge:#ea9022}
+dialog nav{display:flex;gap:5px;margin-top:12px}
+input{font:16px Arcade;text-align:center;width:100%;padding:10px;background:#10132f;border:2px solid #827ece;color:white;user-select:text;touch-action:auto;outline-color:#43e9ff}
+dialog p{margin:9px 0;color:#bfc8ff;line-height:1.7}
+#warning{color:#ff9b81}
+#results{background:#121633}
+#results div{display:grid;grid-template-columns:42px 1fr 64px;text-align:left;padding:5px 7px;border-bottom:1px solid #32366a}
+#results div:first-child{color:#ffe451}
+#results div.mine{background:#184759;color:#70fff6}
+#results div span:last-child{text-align:right}
+#personal{color:#62ffeb}
+#resultScore{font-size:12px;color:#ffe451}
+[hidden]{display:none!important}
+@media(max-width:345px){#rank{padding-inline:5px}header{gap:1px}}
+</style><style>#level{color:#70faff}.row span+span{padding-left:2%}.row span{gap:4px}@media(max-width:360px){.row b{letter-spacing:0}.row span{gap:2px}.row span+span{padding-left:3px}}</style></head><body><canvas id="sky" aria-hidden="true"></canvas><main>
 <header><h1 aria-label="TILT DROP"><svg viewBox="0 0 49 9" aria-hidden="true"><path fill="#fff" d="M1 1h1v1h-1Z"/><path fill="#fff" d="M2 1h1v1h-1Z"/><path fill="#fff" d="M3 1h1v1h-1Z"/><path fill="#fff" d="M4 1h1v1h-1Z"/><path fill="#fff" d="M5 1h1v1h-1Z"/><path fill="#fff" d="M1 2h1v1h-1Z"/><path fill="#fff" d="M2 2h1v1h-1Z"/><path fill="#fff" d="M3 2h1v1h-1Z"/><path fill="#fff" d="M4 2h1v1h-1Z"/><path fill="#fff" d="M5 2h1v1h-1Z"/><path fill="#fff" d="M3 3h1v1h-1Z"/><path fill="#fff" d="M3 4h1v1h-1Z"/><path fill="#fff" d="M3 5h1v1h-1Z"/><path fill="#9edbff" d="M3 6h1v1h-1Z"/><path fill="#9edbff" d="M3 7h1v1h-1Z"/><path fill="#fff" d="M7 1h1v1h-1Z"/><path fill="#fff" d="M8 1h1v1h-1Z"/><path fill="#fff" d="M9 1h1v1h-1Z"/><path fill="#fff" d="M7 2h1v1h-1Z"/><path fill="#fff" d="M8 2h1v1h-1Z"/><path fill="#fff" d="M9 2h1v1h-1Z"/><path fill="#fff" d="M8 3h1v1h-1Z"/><path fill="#fff" d="M8 4h1v1h-1Z"/><path fill="#fff" d="M8 5h1v1h-1Z"/><path fill="#9edbff" d="M7 6h1v1h-1Z"/><path fill="#9edbff" d="M8 6h1v1h-1Z"/><path fill="#9edbff" d="M9 6h1v1h-1Z"/><path fill="#9edbff" d="M7 7h1v1h-1Z"/><path fill="#9edbff" d="M8 7h1v1h-1Z"/><path fill="#9edbff" d="M9 7h1v1h-1Z"/><path fill="#fff" d="M11 1h1v1h-1Z"/><path fill="#fff" d="M12 1h1v1h-1Z"/><path fill="#fff" d="M11 2h1v1h-1Z"/><path fill="#fff" d="M12 2h1v1h-1Z"/><path fill="#fff" d="M11 3h1v1h-1Z"/><path fill="#fff" d="M12 3h1v1h-1Z"/><path fill="#fff" d="M11 4h1v1h-1Z"/><path fill="#fff" d="M12 4h1v1h-1Z"/><path fill="#fff" d="M11 5h1v1h-1Z"/><path fill="#fff" d="M12 5h1v1h-1Z"/><path fill="#9edbff" d="M11 6h1v1h-1Z"/><path fill="#9edbff" d="M12 6h1v1h-1Z"/><path fill="#9edbff" d="M13 6h1v1h-1Z"/><path fill="#9edbff" d="M14 6h1v1h-1Z"/><path fill="#9edbff" d="M15 6h1v1h-1Z"/><path fill="#9edbff" d="M11 7h1v1h-1Z"/><path fill="#9edbff" d="M12 7h1v1h-1Z"/><path fill="#9edbff" d="M13 7h1v1h-1Z"/><path fill="#9edbff" d="M14 7h1v1h-1Z"/><path fill="#9edbff" d="M15 7h1v1h-1Z"/><path fill="#fff" d="M17 1h1v1h-1Z"/><path fill="#fff" d="M18 1h1v1h-1Z"/><path fill="#fff" d="M19 1h1v1h-1Z"/><path fill="#fff" d="M20 1h1v1h-1Z"/><path fill="#fff" d="M21 1h1v1h-1Z"/><path fill="#fff" d="M17 2h1v1h-1Z"/><path fill="#fff" d="M18 2h1v1h-1Z"/><path fill="#fff" d="M19 2h1v1h-1Z"/><path fill="#fff" d="M20 2h1v1h-1Z"/><path fill="#fff" d="M21 2h1v1h-1Z"/><path fill="#fff" d="M19 3h1v1h-1Z"/><path fill="#fff" d="M19 4h1v1h-1Z"/><path fill="#fff" d="M19 5h1v1h-1Z"/><path fill="#9edbff" d="M19 6h1v1h-1Z"/><path fill="#9edbff" d="M19 7h1v1h-1Z"/><path fill="#ffea33" d="M25 1h1v1h-1Z"/><path fill="#ffea33" d="M26 1h1v1h-1Z"/><path fill="#ffea33" d="M27 1h1v1h-1Z"/><path fill="#ffea33" d="M28 1h1v1h-1Z"/><path fill="#ffea33" d="M25 2h1v1h-1Z"/><path fill="#ffea33" d="M26 2h1v1h-1Z"/><path fill="#ffea33" d="M27 2h1v1h-1Z"/><path fill="#ffea33" d="M28 2h1v1h-1Z"/><path fill="#ffea33" d="M29 2h1v1h-1Z"/><path fill="#ffea33" d="M25 3h1v1h-1Z"/><path fill="#ffea33" d="M26 3h1v1h-1Z"/><path fill="#ffea33" d="M28 3h1v1h-1Z"/><path fill="#ffea33" d="M29 3h1v1h-1Z"/><path fill="#ffea33" d="M25 4h1v1h-1Z"/><path fill="#ffea33" d="M26 4h1v1h-1Z"/><path fill="#ffea33" d="M28 4h1v1h-1Z"/><path fill="#ffea33" d="M29 4h1v1h-1Z"/><path fill="#ffea33" d="M25 5h1v1h-1Z"/><path fill="#ffea33" d="M26 5h1v1h-1Z"/><path fill="#ffea33" d="M28 5h1v1h-1Z"/><path fill="#ffea33" d="M29 5h1v1h-1Z"/><path fill="#ffa222" d="M25 6h1v1h-1Z"/><path fill="#ffa222" d="M26 6h1v1h-1Z"/><path fill="#ffa222" d="M27 6h1v1h-1Z"/><path fill="#ffa222" d="M28 6h1v1h-1Z"/><path fill="#ffa222" d="M29 6h1v1h-1Z"/><path fill="#ffa222" d="M25 7h1v1h-1Z"/><path fill="#ffa222" d="M26 7h1v1h-1Z"/><path fill="#ffa222" d="M27 7h1v1h-1Z"/><path fill="#ffa222" d="M28 7h1v1h-1Z"/><path fill="#ffea33" d="M31 1h1v1h-1Z"/><path fill="#ffea33" d="M32 1h1v1h-1Z"/><path fill="#ffea33" d="M33 1h1v1h-1Z"/><path fill="#ffea33" d="M34 1h1v1h-1Z"/><path fill="#ffea33" d="M31 2h1v1h-1Z"/><path fill="#ffea33" d="M32 2h1v1h-1Z"/><path fill="#ffea33" d="M33 2h1v1h-1Z"/><path fill="#ffea33" d="M34 2h1v1h-1Z"/><path fill="#ffea33" d="M35 2h1v1h-1Z"/><path fill="#ffea33" d="M31 3h1v1h-1Z"/><path fill="#ffea33" d="M32 3h1v1h-1Z"/><path fill="#ffea33" d="M34 3h1v1h-1Z"/><path fill="#ffea33" d="M35 3h1v1h-1Z"/><path fill="#ffea33" d="M31 4h1v1h-1Z"/><path fill="#ffea33" d="M32 4h1v1h-1Z"/><path fill="#ffea33" d="M33 4h1v1h-1Z"/><path fill="#ffea33" d="M34 4h1v1h-1Z"/><path fill="#ffea33" d="M31 5h1v1h-1Z"/><path fill="#ffea33" d="M32 5h1v1h-1Z"/><path fill="#ffea33" d="M33 5h1v1h-1Z"/><path fill="#ffa222" d="M31 6h1v1h-1Z"/><path fill="#ffa222" d="M32 6h1v1h-1Z"/><path fill="#ffa222" d="M33 6h1v1h-1Z"/><path fill="#ffa222" d="M34 6h1v1h-1Z"/><path fill="#ffa222" d="M31 7h1v1h-1Z"/><path fill="#ffa222" d="M32 7h1v1h-1Z"/><path fill="#ffa222" d="M34 7h1v1h-1Z"/><path fill="#ffa222" d="M35 7h1v1h-1Z"/><path fill="#ffea33" d="M38 1h1v1h-1Z"/><path fill="#ffea33" d="M39 1h1v1h-1Z"/><path fill="#ffea33" d="M40 1h1v1h-1Z"/><path fill="#ffea33" d="M37 2h1v1h-1Z"/><path fill="#ffea33" d="M38 2h1v1h-1Z"/><path fill="#ffea33" d="M39 2h1v1h-1Z"/><path fill="#ffea33" d="M40 2h1v1h-1Z"/><path fill="#ffea33" d="M41 2h1v1h-1Z"/><path fill="#ffea33" d="M37 3h1v1h-1Z"/><path fill="#ffea33" d="M38 3h1v1h-1Z"/><path fill="#ffea33" d="M40 3h1v1h-1Z"/><path fill="#ffea33" d="M41 3h1v1h-1Z"/><path fill="#ffea33" d="M37 4h1v1h-1Z"/><path fill="#ffea33" d="M38 4h1v1h-1Z"/><path fill="#ffea33" d="M40 4h1v1h-1Z"/><path fill="#ffea33" d="M41 4h1v1h-1Z"/><path fill="#ffea33" d="M37 5h1v1h-1Z"/><path fill="#ffea33" d="M38 5h1v1h-1Z"/><path fill="#ffea33" d="M40 5h1v1h-1Z"/><path fill="#ffea33" d="M41 5h1v1h-1Z"/><path fill="#ffa222" d="M37 6h1v1h-1Z"/><path fill="#ffa222" d="M38 6h1v1h-1Z"/><path fill="#ffa222" d="M39 6h1v1h-1Z"/><path fill="#ffa222" d="M40 6h1v1h-1Z"/><path fill="#ffa222" d="M41 6h1v1h-1Z"/><path fill="#ffa222" d="M38 7h1v1h-1Z"/><path fill="#ffa222" d="M39 7h1v1h-1Z"/><path fill="#ffa222" d="M40 7h1v1h-1Z"/><path fill="#ffea33" d="M43 1h1v1h-1Z"/><path fill="#ffea33" d="M44 1h1v1h-1Z"/><path fill="#ffea33" d="M45 1h1v1h-1Z"/><path fill="#ffea33" d="M46 1h1v1h-1Z"/><path fill="#ffea33" d="M43 2h1v1h-1Z"/><path fill="#ffea33" d="M44 2h1v1h-1Z"/><path fill="#ffea33" d="M45 2h1v1h-1Z"/><path fill="#ffea33" d="M46 2h1v1h-1Z"/><path fill="#ffea33" d="M47 2h1v1h-1Z"/><path fill="#ffea33" d="M43 3h1v1h-1Z"/><path fill="#ffea33" d="M44 3h1v1h-1Z"/><path fill="#ffea33" d="M46 3h1v1h-1Z"/><path fill="#ffea33" d="M47 3h1v1h-1Z"/><path fill="#ffea33" d="M43 4h1v1h-1Z"/><path fill="#ffea33" d="M44 4h1v1h-1Z"/><path fill="#ffea33" d="M45 4h1v1h-1Z"/><path fill="#ffea33" d="M46 4h1v1h-1Z"/><path fill="#ffea33" d="M47 4h1v1h-1Z"/><path fill="#ffea33" d="M43 5h1v1h-1Z"/><path fill="#ffea33" d="M44 5h1v1h-1Z"/><path fill="#ffea33" d="M45 5h1v1h-1Z"/><path fill="#ffea33" d="M46 5h1v1h-1Z"/><path fill="#ffa222" d="M43 6h1v1h-1Z"/><path fill="#ffa222" d="M44 6h1v1h-1Z"/><path fill="#ffa222" d="M43 7h1v1h-1Z"/><path fill="#ffa222" d="M44 7h1v1h-1Z"/></svg></h1>
-<button id="home" aria-label="시점 초기화"><svg viewBox="0 0 12 12"><path d="M4 0v2h6v1h1v7H9v1H3V9h6V4H4v2H3V5H2V4H1V2h1V1h1V0Z"/></svg>기본 시점</button>
+<button id="rank">순위</button><button id="home" title="기본 시점" aria-label="시점 초기화"><svg viewBox="0 0 12 12"><path d="M4 0v2h6v1h1v7H9v1H3V9h6V4H4v2H3V5H2V4H1V2h1V1h1V0Z"/></svg>기본 시점</button>
 <button id="view" aria-label="위에서 보기" title="시점 변경 (V)"><svg viewBox="0 0 9 9"><path d="M0 0h4v4H0zM5 0h4v4H5zM0 5h4v4H0zM5 5h4v4H5z"/></svg></button>
 <button id="pause" aria-label="일시 정지" disabled><svg viewBox="0 0 9 9"><path d="M1 0h3v9H1zM6 0h3v9H6z"/></svg></button></header>
-<div class="row"><span>점수<b id="points">00000</b></span><span>라인<b id="lines">0</b></span><span>높이<b id="height">0/10</b></span></div>
+<div class="row"><span>점수<b id="points">00000</b></span><span>LV<b id="level">1</b></span><span>라인<b id="lines">0</b></span><span>높이<b id="height">0/10</b></span></div>
 <section><canvas id="board"></canvas><div id="msg" hidden></div></section>
 <div id="hint"></div>
 <footer><aside>NEXT<canvas id="next" width="200" height="90"></canvas></aside>
 <button id="rx" aria-label="가로회전"><span>가로<br>회전</span></button>
 <button id="ry" aria-label="세로회전"><span>세로<br>회전</span></button>
 <button id="soft" aria-label="누르는 동안 빠르게 내리기">가속</button><button id="action">시작</button></footer></main>
+<dialog id="entry">
+<form id="enter">
+<h2>닉네임 입력</h2>
+<input id="nick" aria-label="닉네임" maxlength="10" placeholder="한글 · 영문 · 숫자 · _" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+<p>순위에 닉네임과 최고점이 공개됩니다.<br>같은 이름은 최고점 하나만 남아요.</p>
+<div id="warning" role="alert"></div>
+<nav><button type="button" id="cancel">취소</button><button class="go">게임 시작</button></nav>
+</form></dialog>
+<dialog id="ladder">
+<h2 id="caption">전체 순위</h2>
+<p id="resultScore"></p>
+<div id="results"></div>
+<p id="personal" aria-live="polite"></p>
+<nav><button id="dismiss">닫기</button><button id="retry" hidden>다시 시도</button><button id="again" class="go">다시 시작</button></nav>
+</dialog>
 <script>
 'use strict'
 const $=id=>document.getElementById(id), canvas=$('board'),ctx=canvas.getContext('2d'), mini=$('next').getContext('2d')
@@ -197,11 +234,17 @@ function attempt(p){
 function move(x,z){if(state==='play')return attempt({...active,x:active.x+x,z:active.z+z})}
 function rotate(axis){
  if(!['play','ready'].includes(state))return
- let s=active.s.map(([x,y,z])=>axis==='x'?[x,-z,y]:[z,y,-x])
+ const rod=active.type===4||active.type===6
+ const upright=rod&&active.s.some(p=>p[1]!==0)
+ let plane=active.plane||'x'
+ if(rod&&!upright)plane=active.s.some(p=>p[0]!==0)?'z':'x'
+ if(upright&&axis==='y')plane=plane==='x'?'z':'x'
+ const turn=axis==='x'&&rod?plane:axis
+ let s=active.s.map(([x,y,z])=>turn==='z'?[-y,x,z]:turn==='x'?[x,-z,y]:[z,y,-x])
  // Correct wall and floor overflow only. Never kick across another piece.
  const coords=cells({...active,s})
  const adjust=i=>Math.max(0,-Math.min(...coords.map(p=>p[i])))-Math.max(0,Math.max(...coords.map(p=>p[i]))-9)
- attempt({...active,s,x:active.x+adjust(0),z:active.z+adjust(2),y:active.y+Math.max(0,-Math.min(...coords.map(p=>p[1])))})
+ attempt({...active,plane,s,x:active.x+adjust(0),z:active.z+adjust(2),y:active.y+Math.max(0,-Math.min(...coords.map(p=>p[1])))})
 }
 const range=Array.from({length:10},(_,i)=>i)
 const paths=range.flatMap(i=>[range.map(x=>10*i+x),range.map(z=>10*z+i)]).concat([range.map(i=>11*i),range.map(i=>9+9*i)])
@@ -251,6 +294,7 @@ function clearLines(){
 }
 function lock(){
  const blocks=cells(active)
+ moves.push([active.type,...blocks.map(p=>index(...p))])
  serial++;for(let [x,y,z]of blocks){const j=index(x,y,z);grid[j]=active.type;owners[j]=serial}
  stopFast()
  active=null;dirty=true
@@ -264,17 +308,84 @@ function hud(){
 function finish(){
  state='over';active=null;hud();$('pause').disabled=true;$('action').textContent='다시 시작'
  $('msg').hidden=false;$('msg').innerHTML='<strong>게임 오버</strong>10층 도달 · '+score+'점'
+ if(player)ranking(true)
 }
 function pauseGame(){
  if(state!=='play')return
  stopFast();state='paused';$('pause').disabled=true;$('action').textContent='계속'
  $('msg').hidden=false;$('msg').innerHTML='<strong>일시 정지</strong>한 층에서 가로 · 세로 · 대각선<br>10칸을 채우면 사라집니다.<br>10층에 고정되면 게임 오버'
 }
-function action(){
+let player='',moves=[],pending=null,requestNumber=0
+const endpoint='https://tilt-drop-ranks.songyd1018.workers.dev/ranks'
+function enter(){
+ $('ladder').close()
+ $('warning').textContent=''
+ let saved=player
+ try{saved=localStorage.getItem('tilt.nickname')||saved}catch{}
+ $('nick').value=saved
+ $('entry').showModal()
+ $('nick').focus()
+ $('nick').select()
+}
+$('cancel').onclick=()=>$('entry').close()
+$('enter').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('nick').value.trim().normalize('NFC')
+ if(!/^[가-힣a-zA-Z0-9_]{1,10}$/.test(name)){$('warning').textContent='한글, 영문, 숫자, _ 로 1~10자 입력해 주세요';return}
+ player=name
+ try{localStorage.setItem('tilt.nickname',name)}catch{}
+ $('entry').close();action(true)
+}
+$('rank').onclick=()=>ranking(false)
+$('dismiss').onclick=()=>$('ladder').close()
+$('again').onclick=enter
+$('retry').onclick=()=>ranking(false)
+async function ranking(finished){
+ if(state==='play')pauseGame()
+ const id=++requestNumber,over=state==='over'
+ if(finished)pending={name:player,score,moves}
+ const payload=pending
+ let name=player
+ try{if(!name)name=localStorage.getItem('tilt.nickname')||''}catch{}
+ $('caption').textContent=over?'게임 오버':'전체 순위'
+ $('resultScore').textContent=over?'10층 도달 · '+score+'점  /  TOP 10':'TOP 10 · 닉네임별 최고점'
+ $('again').hidden=state==='paused'
+ $('again').textContent=over?'다시 시작':'게임 시작'
+ $('retry').hidden=true
+ $('results').replaceChildren()
+ $('personal').textContent=payload?'점수 확인 중…':'순위 불러오는 중…'
+ if(!$('ladder').open)$('ladder').showModal()
+ try{
+ const response=await fetch(endpoint+(payload?'':'?name='+encodeURIComponent(name)),{
+ method:payload?'POST':'GET',headers:payload?{'Content-Type':'application/json'}:{},
+ body:payload?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(10000),referrerPolicy:'no-referrer'})
+ if(!response.ok)throw Error('rank')
+ const {top,me}=await response.json()
+ if(pending===payload)pending=null
+ if(id!==requestNumber)return
+ for(const item of top){
+ const line=document.createElement('div')
+ if(item.name===me?.name)line.className='mine'
+ for(const value of [item.place+'위',item.name,item.score]){
+ const cell=document.createElement('span');cell.textContent=value;line.append(cell)
+ }
+ $('results').append(line)
+ }
+ if(!top.length)$('results').textContent='첫 기록에 도전해 보세요!'
+ $('personal').textContent=me?me.name+' · '+me.place+'위 · 최고 '+me.score+'점':''
+ }catch{
+ if(id!==requestNumber)return
+ $('personal').textContent=payload?'점수를 저장하지 못했습니다.':'순위를 불러오지 못했습니다.'
+ $('retry').hidden=false
+ }
+}
+function action(confirmed=false){
+ if($('entry').open||$('ladder').open)return
+ if((state==='ready'||state==='over')&&confirmed!==true){enter();return}
  if(state==='play'){active=landing();lock();return}
  if(state!=='paused'){
  let shape=state==='ready'?active.s:shapes[0]
- grid=[];owners=[];serial=0;particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
+ elapsed=0;advanceClock(0);moves=[];pending=null;grid=[];owners=[];serial=0;particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
  }
  state='play';then=performance.now();$('msg').hidden=true;$('action').textContent='바로 놓기';$('pause').disabled=false;dirty=true
  help()
@@ -396,7 +507,13 @@ function draw(){
  dirty=false
 }
 const mobile=matchMedia('(pointer:coarse)').matches||globalThis.navigator?.maxTouchPoints>0
-function fallInterval(){return fast?85:1050}
+let elapsed=0,level=1
+function advanceClock(dt){
+ elapsed+=dt
+ const next=Math.min(12,1+Math.floor(elapsed/45000))
+ if(next!==level){level=next;$('level').textContent=level}
+}
+function fallInterval(){return fast?85:Math.round(1050*Math.pow(.85,level-1))}
 let drag=null,fast=false
 function help(){$('hint').textContent=mobile?'안쪽 드래그 이동 · 바깥 드래그 시점 · 가속은 길게':'안쪽 이동 · 바깥 시점 회전 · Shift 가속 · Space 낙하'}
 function stopFast(){fast=false;$('soft').classList.remove('held')}
@@ -436,6 +553,7 @@ canvas.onpointermove=e=>{
  }
 }
 addEventListener('keydown',e=>{
+ if($('entry').open||$('ladder').open)return
  let k=e.key.toLowerCase(),dir={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k]
  if(dir){e.preventDefault();move(...dir);return}
  if(k===' ')e.preventDefault()
@@ -451,7 +569,7 @@ let then=performance.now()
 function frame(now){
  let duration=Math.max(0,now-then),dt=Math.min(100,duration);then=now
  if(state==='play'){
-
+ advanceClock(duration)
  if(valid(lower(active))){
  ground=0;fall+=dt
  if(fall>=fallInterval()){active=lower(active);fall=0;dirty=true}
