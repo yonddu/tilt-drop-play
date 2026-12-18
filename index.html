@@ -40,7 +40,7 @@ b{color:#76ffee;text-shadow:0 0 9px #29ffe878}
 footer{position:relative;padding:8px 10px 13px;border-radius:19px;border:1px solid #56618c;box-shadow:inset 0 2px #aabfff44,inset 0 -3px #171e3a,0 4px #06081b,0 -8px 30px #0a1024;background:linear-gradient(155deg,#404d78,#1a203f 55%,#333e63);gap:9px}
 aside{padding-top:4px;color:#93b2e4}
 footer button{height:clamp(43px,6.4dvh,58px);font-size:19px}
-#rx svg{color:#75faff;filter:drop-shadow(0 0 4px #11cced88)}
+#rz svg{color:#75faff;filter:drop-shadow(0 0 4px #11cced88)}
 #ry svg{color:#e0afff;filter:drop-shadow(0 0 4px #cb79ff88)}
 #action{background:linear-gradient(160deg,#a0fff2,#38eace 53%,#2ed7c6);border:1px solid #80ffee;box-shadow:inset 0 2px #e1fff8aa,inset 0 -2px #23bcac,0 4px #087873,0 6px #071929,0 0 16px #55ffe436;text-shadow:0 1px #cafffb80}
 button:active:not(:disabled),#action:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #05153255,0 1px #070b20}
@@ -58,23 +58,56 @@ footer button{min-width:0;padding:0;gap:2px}
 #action{flex:1.7;font-size:14px}
 #home{font-size:12px}
 @media(max-width:360px){footer{gap:4px}footer svg{width:16px}#action,#soft{font-size:12px}#hint{font-size:10px}}
-</style><style>.row{padding-inline:8px}.row span+span{padding-left:2.5%}.row b{margin-left:3px;font-size:clamp(14px,4.5vw,19px)}#level{color:#ffe598;text-shadow:0 0 9px #ffac3377}</style></head><body><main>
+</style><style>.row{padding-inline:8px}.row span+span{padding-left:2.5%}.row b{margin-left:3px;font-size:clamp(14px,4.5vw,19px)}</style><style>
+:root{--ink:#080c25}
+body{background:radial-gradient(circle,#080f321f 1.4px,transparent 1.65px) 0 0/7px 7px,radial-gradient(ellipse at 50% 48%,#35599f,#1a3067 62%,#101936)}
+main{padding-inline:10px}
+h1{font:1000 italic clamp(18px,5.6vw,28px)/1 Arial;letter-spacing:-1.6px;transform:rotate(-4deg);color:white;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:1px 3px var(--ink),2px 5px var(--ink)}
+h1 em{color:#ffe123;text-shadow:inherit}
+button,footer button,#action,button.on{border:2px solid var(--ink);background:#f1f7ff;box-shadow:inset 0 -4px #adc5eb,0 3px var(--ink);color:var(--ink);font-weight:900;text-shadow:none}
+button:disabled{opacity:.7}
+button.on{background:#56edff;box-shadow:inset 0 -4px #15b9e3,0 3px var(--ink)}
+.row,aside{background:#101a3c;border:2px solid #070d29;box-shadow:inset 0 2px #050c25,0 1px #4665a2;color:#cedfff}
+.row{padding:6px 14px;font-size:11px}
+.row b,#height{font-weight:900;text-shadow:none;color:#ffdf26}
+#lines{color:#42ffad}#height{color:#ff7074}
+footer{background:#5372b7;border:3px solid var(--ink);box-shadow:inset 0 3px #91baff,inset 0 -4px #2b4686,0 4px var(--ink);gap:5px}
+#rz{background:#42edff;box-shadow:inset 0 -5px #00b8e1,0 3px var(--ink)}
+#ry{background:#d6a1ff;box-shadow:inset 0 -5px #ae5afa,0 3px var(--ink)}
+#rz svg,#ry svg{filter:none;color:var(--ink);stroke-width:2.4}
+#soft{color:var(--ink)}
+#action{background:#ffe42a;box-shadow:inset 0 -5px #ffa800,0 3px var(--ink)}
+footer button:active,#rz:active,#ry:active,#soft.held,#action:active{background:#fff3a0;box-shadow:inset 0 3px #0002;transform:translateY(3px)}
+#hint{color:#e6f2ff;text-shadow:0 1px #091027}
+section:before,section:after{display:none}
+</style><style>
+#rz,#ry{font-size:clamp(11px,3.4vw,14px);line-height:1.2;letter-spacing:-.4px;padding-bottom:3px}
+#rz span,#ry span{display:block}
+@media(max-height:520px){#rz,#ry{font-size:11px;line-height:1.05}}
+</style></head><body><main>
 <header><h1>TILT <em>DROP</em></h1>
 <button id="home" aria-label="시점 초기화">↺ 기본 시점</button>
 <button id="view" aria-label="위에서 보기" title="시점 변경 (V)"><svg viewBox="0 0 24 24"><path d="M12 2 22 8 12 14 2 8Z M2 8v9l10 5 10-5V8 M12 14v8"/></svg></button>
 <button id="pause" aria-label="일시 정지" disabled><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14M16 5v14"/></svg></button></header>
-<div class="row"><span>점수<b id="points">00000</b></span><span>LV<b id="level">1</b></span><span>라인<b id="lines">0</b></span><span>높이<b id="height">0/10</b></span></div>
+<div class="row"><span>점수<b id="points">00000</b></span><span>라인<b id="lines">0</b></span><span>높이<b id="height">0/10</b></span></div>
 <section><canvas id="board"></canvas><div id="msg" hidden></div></section>
 <div id="hint"></div>
 <footer><aside>NEXT<canvas id="next" width="200" height="90"></canvas></aside>
-<button id="rx" aria-label="X축 회전"><svg viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 6M5 3v5h5M1 12h22"/></svg>X</button>
-<button id="ry" aria-label="Y축 회전"><svg viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 6M5 3v5h5M12 1v22"/></svg>Y</button>
+<button id="rz" aria-label="가로축 회전"><span>가로축<br>회전</span></button>
+<button id="ry" aria-label="세로축 회전"><span>세로축<br>회전</span></button>
 <button id="soft" aria-label="누르는 동안 빠르게 내리기">↓ 가속</button><button id="action">▶ 시작</button></footer></main>
 <script>
 'use strict'
 const $=id=>document.getElementById(id), canvas=$('board'),ctx=canvas.getContext('2d'), mini=$('next').getContext('2d')
 const palette=[
-['#a0fff6','#18dcc9','#088e9e'],['#ffadc9','#ff5489','#bc2668'],['#ffe99c','#ffb52f','#d87517'],['#d1bbff','#a37aff','#6845cf'],['#adceff','#588dff','#3052c8'],['#ccff93','#7adf59','#3b9b52'],['#ffbf95','#ff7846','#c34229']]
+ ['#25f5ff','#00c9ee','#0086b9'],
+ ['#ff4b43','#ff142b','#bc0026'],
+ ['#fff631','#ffda00','#e59e00'],
+ ['#d37bff','#ac30ff','#7018c8'],
+ ['#5495ff','#1e55ff','#132dbb'],
+ ['#88ff43','#27de36','#04a439'],
+ ['#ffb035','#ff7900','#d84600']
+]
 const shapes=[
 [[0,0,0],[1,0,0],[0,0,1],[0,1,0]],
 [[-1,0,0],[0,0,0],[0,0,1],[0,1,1]],
@@ -110,7 +143,7 @@ function attempt(p){
 function move(x,z){if(state==='play')return attempt({...active,x:active.x+x,z:active.z+z})}
 function rotate(axis){
  if(!['play','ready'].includes(state))return
- let s=active.s.map(([x,y,z])=>axis==='x'?[x,-z,y]:[z,y,-x])
+ let s=active.s.map(([x,y,z])=>axis==='z'?[-y,x,z]:[z,y,-x])
  // Correct wall and floor overflow only. Never kick across another piece.
  const coords=cells({...active,s})
  const adjust=i=>Math.max(0,-Math.min(...coords.map(p=>p[i])))-Math.max(0,Math.max(...coords.map(p=>p[i]))-9)
@@ -187,7 +220,7 @@ function action(){
  if(state==='play'){active=landing();lock();return}
  if(state!=='paused'){
  let shape=state==='ready'?active.s:shapes[0]
- elapsed=0;advanceClock(0);grid=[];owners=[];serial=0;particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
+ grid=[];owners=[];serial=0;particles=[];score=count=0;bag=[1,2,4,5,6];upcoming=0;spawn(3);active.s=shape;hud()
  }
  state='play';then=performance.now();$('msg').hidden=true;$('action').textContent='⇊ 바로 놓기';$('pause').disabled=false;dirty=true
  help()
@@ -234,13 +267,17 @@ function cube(c,project,x,y,z,type,ghost=false,live=false){
  let A=q(0,1,0),B=q(1,1,0),C=q(1,1,1),D=q(0,1,1),E=q(1,0,0),F=q(1,0,1),G=q(0,0,1)
  let colors=palette[type]
  c.lineJoin='round'
- function face(pts,i){path(c,pts,ghost?colors[1]+'48':colors[i],ghost?colors[0]:'#0a102c',ghost?1.35:1)}
+ const ink='#080d24',w=c===mini?2.4:Math.max(1.6,Math.min(scale*.078,3.6))
+ function face(pts,i){
+ path(c,pts,ghost?colors[1]+'43':colors[i],ghost?colors[0]:ink,ghost?1.45:w)
+ }
  if(!topView||c===mini){if(ex<x||ex>x+1)face([B,E,F,C],2);if(ez<z||ez>z+1)face([D,C,F,G],1)}
  face([A,B,C,D],0)
  if(!ghost){
- path(c,[A,B,C,D].map(([u,v])=>[u*.81+.095*(A[0]+C[0]),v*.81+.095*(A[1]+C[1])]),colors[1]+'70','#ffffff66',.75)
- path(c,[D,A,B],null,'#ffffffac',1,false)
- if(live)path(c,[A,B,C,D],null,'#ffffff',1.3)
+ const t=(a,b)=>q(a,1,b)
+ path(c,[t(.1,.43),t(.1,.12),t(.67,.12),t(.57,.23),t(.23,.23),t(.23,.35)],'#ffffffc9')
+ path(c,[t(.7,.12),t(.84,.12),t(.74,.23),t(.6,.23)],'#ffffffbd')
+ if(live)path(c,[t(.07,.07),t(.93,.07),t(.93,.93),t(.07,.93)],null,'#ffffff',1.25)
  }
 }
 function preview(){
@@ -254,10 +291,11 @@ function order(a,b){return a[1]-b[1]||a[2]-b[2]||a[0]-b[0]}
 function draw(){
  ctx.clearRect(0,0,W,H);ctx.lineJoin='round'
  let floor=ring(0)
- ctx.shadowColor='#405eff';ctx.shadowBlur=24
- path(ctx,floor,'#182651','#91abff',2);ctx.shadowBlur=0
+ ctx.shadowColor='#050b22';ctx.shadowBlur=8
+ path(ctx,floor,'#264578','#080c26',7);ctx.shadowBlur=0
+ path(ctx,floor,null,'#a1dfff',2.2)
  if(!topView){
- for(let x of [0,10])for(let z of [0,10])line([x,0,z],[x,10,z],'#728eff85',1.2)
+ for(let x of [0,10])for(let z of [0,10])line([x,0,z],[x,10,z],'#aec9ffab',1.2)
  const bx=Math.sin(yaw)<0?10:0,bz=Math.cos(yaw)<0?10:0
  for(let y=1;y<=9;y++){
  line([0,y,bz],[10,y,bz],'#748edf33')
@@ -268,13 +306,13 @@ function draw(){
  line([i,0,bz],[i,10,bz],'#748edf27')
  line([bx,0,i],[bx,10,i],'#748edf27')
  }
- path(ctx,ring(10),'#ff608606','#ff7088ac',1.4)
+ path(ctx,ring(10),'#ff608606','#ff5366',1.4)
  ctx.setLineDash([4,5]);path(ctx,ring(9),null,'#ff718781');ctx.setLineDash([])
  }
- for(let i=0;i<10;i++)for(let j=0;j<10;j++)if((i+j)%2)path(ctx,[[i,0,j],[i+1,0,j],[i+1,0,j+1],[i,0,j+1]].map(a=>P(...a)),'#6580d316')
+ for(let i=0;i<10;i++)for(let j=0;j<10;j++)if((i+j)%2)path(ctx,[[i,0,j],[i+1,0,j],[i+1,0,j+1],[i,0,j+1]].map(a=>P(...a)),'#8edcff24')
  for(let i=0;i<=10;i++){
- line([0,0,i],[10,0,i],'#91b4ff80')
- line([i,0,0],[i,0,10],'#91b4ff80')
+ line([0,0,i],[10,0,i],'#9ecbff89')
+ line([i,0,0],[i,0,10],'#9ecbff89')
  }
  let all=[]
  grid.forEach((type,i)=>{if(type!=null)all.push([i%10,Math.floor(i/100),Math.floor(i/10)%10,type])})
@@ -292,10 +330,10 @@ function draw(){
  const dist=p=>(p[0]-ex)**2+(p[2]-ez)**2
  all.sort((a,b)=>a[1]-b[1]||dist(b)-dist(a))
  for(let [x,y,z,type,ghost,live] of all){
- if(live){ctx.shadowColor=palette[type][1];ctx.shadowBlur=12}
+ if(live){ctx.shadowColor='#0a0a20';ctx.shadowBlur=3}
  cube(ctx,P,x,y,z,type,ghost,live);ctx.shadowBlur=0
  if(topView&&!live&&grid[index(x,y+1,z)]==null){
- let [u,v]=P(x+.5,y,z+.5);ctx.fillStyle='#131833';ctx.textAlign='center';ctx.font='bold '+scale*.43+'px Arial';ctx.fillText(y+1,u,v+scale*.15)
+ let [u,v]=P(x+.5,y,z+.5);ctx.fillStyle='#060820';ctx.textAlign='center';ctx.font='bold '+scale*.43+'px Arial';ctx.lineWidth=2;ctx.strokeStyle='#ffffffaa';ctx.strokeText(y+1,u,v+scale*.15);ctx.fillText(y+1,u,v+scale*.15)
  }
  }
  for(let {pos,v,t,color} of particles){
@@ -304,13 +342,7 @@ function draw(){
  dirty=false
 }
 const mobile=matchMedia('(pointer:coarse)').matches||globalThis.navigator?.maxTouchPoints>0
-let elapsed=0,level=1
-function advanceClock(dt){
- elapsed+=dt
- let nextLevel=Math.min(12,1+Math.floor(elapsed/45000))
- if(nextLevel!==level){level=nextLevel;$('level').textContent=level}
-}
-function fallInterval(){return fast?85:Math.round(1050*Math.pow(.85,level-1))}
+function fallInterval(){return fast?85:1050}
 let drag=null,fast=false
 function help(){$('hint').textContent=mobile?'안쪽 드래그 이동 · 바깥 드래그 시점 · 가속은 길게':'안쪽 이동 · 바깥 시점 회전 · Shift 가속 · Space 낙하'}
 function stopFast(){fast=false;$('soft').classList.remove('held')}
@@ -325,7 +357,7 @@ addEventListener('blur',stopFast)
 addEventListener('keyup',e=>{if(e.key==='Shift')stopFast()})
 $('home').onclick=()=>{yaw=.145;pitch=.626;topView=false;$('view').classList.remove('on');resize()}
 $('view').onclick=()=>{topView=!topView;$('view').classList.toggle('on',topView);resize()}
-$('pause').onclick=pauseGame;$('rx').onclick=()=>rotate('x');$('ry').onclick=()=>rotate('y');$('action').onclick=action
+$('pause').onclick=pauseGame;$('rz').onclick=()=>rotate('z');$('ry').onclick=()=>rotate('y');$('action').onclick=action
 canvas.onpointerdown=e=>{
  if(drag)return
  const rect=canvas.getBoundingClientRect()
@@ -355,7 +387,7 @@ addEventListener('keydown',e=>{
  if(k===' ')e.preventDefault()
  if(e.repeat)return
  if(k==='shift')fastDown()
- if(k==='x'||k==='y')rotate(k)
+ if(k==='z'||k==='y')rotate(k)
  if(k==='v')$('view').click()
  if(k===' ')action()
  if(k==='escape'||k==='p'){if(state==='paused')action();else pauseGame()}
@@ -365,7 +397,7 @@ let then=performance.now()
 function frame(now){
  let duration=Math.max(0,now-then),dt=Math.min(100,duration);then=now
  if(state==='play'){
- advanceClock(duration)
+
  if(valid(lower(active))){
  ground=0;fall+=dt
  if(fall>=fallInterval()){active=lower(active);fall=0;dirty=true}
